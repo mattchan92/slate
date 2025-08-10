@@ -1,0 +1,29 @@
+<h2>Sign Up</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Sign Up</button>
+</form>
+<p>Already have an account? <a href="{% url 'login' %}">Login</a></p>
+
+<style>
+    form {
+        max-width: 300px;
+        margin: 0 auto;
+        padding: 1em;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        background: #f9f9f9;
+    }
+    h2 {
+        text-align: center;
+    }
+    button {
+        width: 100%;
+        padding: 0.5em;
+        margin-top: 1em;
+    }
+    p {
+        text-align: center;
+    }
+</style>

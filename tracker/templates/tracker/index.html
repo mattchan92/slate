@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Net Worth Tracker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f7fa;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+        h1, h2, .card-title {
+            color: #0a2342;
+        }
+        .card {
+            border-radius: 12px;
+        }
+        .btn-primary {
+            background-color: #0072ce;
+            border-color: #0072ce;
+        }
+        .btn-primary:hover {
+            background-color: #005fa3;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">My Net Worth</a>
+            <span class="navbar-text text-white">
+                Welcome, {{ user.username }}
+            </span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 class="display-6 mb-4">Net Worth: ${{ net_worth }}</h1>
+
+        <div class="row g-4">
+            <!-- Assets -->
+            <div class="col-md-6">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">Assets</h5>
+                        <ul class="list-group list-group-flush">
+                            {% for asset in assets %}
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>{{ asset.name }}</span>
+                                    <span>${{ asset.value }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Debts -->
+            <div class="col-md-6">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">Debts</h5>
+                        <ul class="list-group list-group-flush">
+                            {% for debt in debts %}
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>{{ debt.name }}</span>
+                                    <span>${{ debt.value }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock Holdings -->
+        <div class="card shadow-sm mt-4">
+            <div class="card-body">
+                <h5 class="card-title">Stock Holdings</h5>
+                <ul class="list-group list-group-flush">
+                    {% for stock in stocks %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ stock.symbol }} – {{ stock.shares }} shares @ ${{ stock.price }}</span>
+                            <span>${{ stock.value }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        <!-- Crypto Holdings -->
+        <div class="card shadow-sm mt-4">
+            <div class="card-body">
+                <h5 class="card-title">Crypto Holdings</h5>
+                <ul class="list-group list-group-flush">
+                    {% for crypto in cryptos %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ crypto.symbol }} – {{ crypto.amount }} @ ${{ crypto.price }}</span>
+                            <span>${{ crypto.value }}</span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item">No crypto holdings yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Forms -->
+        <div class="row mt-4 g-4">
+            <!-- Add Asset/Debt -->
+            <div class="col-md-6">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">Add Entry</h5>
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="form_type" value="entry">
+
+                            <div class="mb-3">
+                                <label class="form-label">Type</label>
+                                <select name="type" class="form-select">
+                                    <option value="asset">Asset</option>
+                                    <option value="debt">Debt</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Name</label>
+                                <input type="text" name="name" class="form-control">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Value</label>
+                                <input type="number" step="0.01" name="value" class="form-control">
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">Add Entry</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+                    <!-- Add Crypto -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">Add Crypto Holding</h5>
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="form_type" value="crypto">
+
+                            <div class="mb-3">
+                                <label class="form-label">Crypto Symbol</label>
+                                <input type="text" name="symbol" class="form-control" required placeholder="e.g. BTC">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Amount</label>
+                                <input type="number" name="amount" step="0.00000001" class="form-control" required placeholder="e.g. 0.5">
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">Add Crypto</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+            <!-- Add Stock -->
+            <div class="col-md-6">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">Add Stock Holding</h5>
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="form_type" value="stock">
+
+                            <div class="mb-3">
+                                <label class="form-label">Stock Symbol</label>
+                                <input type="text" name="symbol" class="form-control" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Shares</label>
+                                <input type="number" name="shares" step="0.01" class="form-control" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">Add Stock</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historical Net Worth -->
+        <div class="card shadow-sm mt-4">
+            <div class="card-body">
+                <h5 class="card-title">Net Worth Over Time</h5>
+                <ul class="list-group list-group-flush">
+                    {% for snap in snapshots %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ snap.timestamp|date:"Y-m-d H:i" }}</span>
+                            <span>${{ snap.net_worth }}</span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item">No historical data yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

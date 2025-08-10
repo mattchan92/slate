@@ -1,0 +1,15 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# SQLite database
+db.sqlite3
+
+# Environment variables
+.env
+
+# VSCode settings
+.vscode/
+
+# Django migrations (optional if you don’t want them tracked until stable)
+*/migrations/__pycache__/
